@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Simulation output (don't commit large binary artifacts)
+out/
+*.png
+*.mp4
+*.gif
+*.csv
+!examples/**/*.csv
+*.npz
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+out/**/*.npz
+out/anim/*.mp4
+
+# Figuras curadas para docs/README (excepción a *.png)
+!docs/assets/*.png
+!docs/assets/*.gif

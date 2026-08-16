@@ -1,0 +1,13 @@
+# Core (CPU) dependencies
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+
+# Optional GPU backend — install the wheel matching YOUR CUDA toolkit.
+# For an RTX 2060 with CUDA 12.x:
+#   pip install cupy-cuda12x
+# For CUDA 11.x:
+#   pip install cupy-cuda11x
+
+# Dev / tests
+pytest>=7.0

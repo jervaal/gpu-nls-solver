@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nlsf"
+version = "0.1.0"
+description = "Vectorized, GPU-ready 2D non-linear Schrödinger (Gross–Pitaevskii) superfluid solver"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Herbert Díaz" }]
+keywords = ["superfluid", "gross-pitaevskii", "nonlinear-schrodinger", "vortices", "cupy", "gpu"]
+dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.7"]
+
+[project.optional-dependencies]
+gpu-cuda12 = ["cupy-cuda12x"]
+gpu-cuda11 = ["cupy-cuda11x"]
+fast = ["numba>=0.59"]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
