@@ -1,0 +1,13 @@
+grid,backend,ms_per_rhs_call,iters,device
+512,numpy,9.178,200,CPU
+512,numba-cpu,1.537,200,CPU
+512,cupy,1.367,200,RTX 2060
+1024,numpy,54.693,200,CPU
+1024,numba-cpu,9.843,200,CPU
+1024,cupy,1.690,200,RTX 2060
+2048,numpy,183.038,200,CPU
+2048,numba-cpu,21.841,200,CPU
+2048,cupy,5.946,200,RTX 2060
+4096,numpy,582.548,200,CPU
+4096,numba-cpu,96.842,200,CPU
+4096,cupy,23.226,200,RTX 2060

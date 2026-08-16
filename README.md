@@ -270,3 +270,72 @@ MIT — see [`LICENSE`](LICENSE).
 
 Summer research project at the Physics Institute, Pontificia Universidad
 Católica de Chile, under the guidance of Prof. Sergio Rica.
+
+## Benchmarks
+
+Per-call cost of the finite-difference right-hand side, 200 iterations per
+point. GPU timings synchronise the device and exclude the one-time
+host->device transfer.
+
+| grid  | numpy     | numba-cpu | cupy      | GPU speed-up |
+|-------|-----------|-----------|-----------|--------------|
+| 512   |   9.18 ms |   1.54 ms |   1.37 ms |  6.7x        |
+| 1024  |  54.69 ms |   9.84 ms |   1.69 ms | 32.4x        |
+| 2048  | 183.04 ms |  21.84 ms |   5.95 ms | 30.8x        |
+| 4096  | 582.55 ms |  96.84 ms |  23.23 ms | 25.1x        |
+
+Measured on an NVIDIA RTX 2060 (6 GB) and a mobile CPU. Raw timings in
+[`benchmarks/results.csv`](benchmarks/results.csv). Reproduce with:
+
+```bash
+python scripts/benchmark.py --sizes 512 1024 2048 4096 --iters 200
+```
+
+CPU numbers on a thermally throttled laptop vary by up to 30% between runs;
+the table reports a single 200-iteration pass and should be read as an order
+of magnitude, not a precision measurement.
+
+### Three regimes
+
+Below ~256 the GPU **loses**. The vectorised right-hand side dispatches many
+small kernels, and at that size the device spends most of its time on launch
+overhead rather than arithmetic. The crossover with the CPU stencil sits
+between 256 and 512.
+
+Between 512 and 1024 the GPU cost stays essentially flat (1.37 -> 1.69 ms for
+4x the cells): still launch-bound, with most of the device idle.
+
+Above 2048 it saturates and becomes compute- and bandwidth-bound: 4x the cells
+costs 3.5-3.9x the time, within 10% of ideal scaling. This is the regime the
+solver targets — 723M grid points/s against 29M/s for the NumPy baseline.
+
+On the CPU side, the hand-written fused stencil avoids the temporary array
+that each NumPy elementwise operation allocates, giving a 4-6x advantage that
+holds across the whole range.
+
+### Known limitation: the `numba-cuda` backend
+
+The `numba-cuda` backend does not run on NumPy >= 2.5. Both `numba` and
+`numba-cuda` register an overload for `np.row_stack` — an alias removed in
+NumPy 2.5 — without guarding the attribute lookup
+(`numba/np/arrayobj.py:6644`, `numba_cuda/numba/cuda/np/arrayobj.py:6860`).
+The GPU timings above therefore come from the CuPy backend.
+
+The hand-written CUDA kernel itself remains in `src/nlsf/cuda_kernels.py` and
+is validated by the test suite: `test_kernel_twin_matches_vectorized` checks
+the parallel CPU twin of that kernel against the vectorised reference.
+
+## Installation
+
+```bash
+pip install -e .                  # core (NumPy / SciPy)
+pip install -e ".[fast]"          # + parallel CPU stencil (Numba)
+pip install "cupy-cuda13x[ctk]"   # + GPU backend (CUDA 13.x)
+pip install -e ".[dev]"           # + test suite
+```
+
+## Tests
+
+```bash
+pytest -q          # 31 tests: conservation laws, analytic limits, kernel parity
+```

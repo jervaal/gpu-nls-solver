@@ -35,3 +35,4 @@ out/anim/*.mp4
 # Figuras curadas para docs/README (excepción a *.png)
 !docs/assets/*.png
 !docs/assets/*.gif
+!benchmarks/*.csv
