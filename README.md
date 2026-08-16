@@ -1,3 +1,5 @@
+![tests](https://github.com/jervaal/gpu-nls-solver/actions/workflows/tests.yml/badge.svg)
+
 # Turbulent drag in a superfluid — a GPU-ready NLS solver
 
 Simulation of a **superfluid flowing past an obstacle**, governed by the 2D
